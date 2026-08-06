@@ -1,0 +1,8 @@
+export type Category = "Alleged corruption" | "Public-service failure" | "Police misconduct" | "Identity document issue" | "Discrimination" | "Workplace exploitation" | "Environmental complaint" | "General information request";
+export type Urgency = "low" | "medium" | "high" | "critical";
+export type CaseStatus = "submitted" | "processing" | "review_required" | "in_progress" | "resolved" | "closed";
+export type CaseRecord = { caseId:string; title:string; description:string; category:Category; urgency:Urgency; status:CaseStatus; location:string; department:string; summary:string; confidence:number; riskFlags:string[]; similarCases:string[]; nextSteps:string[]; evidenceChecklist:string[]; createdAt:string; updatedAt:string; anonymous:boolean; incidentDate?:string; peopleAffected?:string; extracted?: { entity:string; value:string }[]; auditLog?: AuditEntry[] };
+export type AgentEvent = { caseId:string; node:"intake"|"classification"|"risk"|"duplicate_detection"|"routing"|"human_review"|"response_generation"; status:"started"|"completed"|"waiting"|"failed"; message:string; timestamp:string };
+export type AuditEntry = { at:string; actor:string; action:string; note:string };
+export type Cluster = { id:string; title:string; cases:string[]; location:string; department:string; category:Category; risk:"Low"|"Medium"|"High"; lastReported:string; summary:string; action:string };
+export type CaseInput = { title?:string; description:string; category?:Category; location:string; incidentDate?:string; department?:string; peopleAffected?:string; anonymous:boolean; contact?:string; consent:boolean };
