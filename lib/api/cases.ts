@@ -1,13 +1,99 @@
-import { cases, clusters } from "@/lib/mock-data/cases";
-import { AgentEvent, CaseInput, CaseRecord, CaseStatus, Cluster } from "@/lib/types";
-const key="civiccase-local-cases"; const delay=(ms=400)=>new Promise(r=>setTimeout(r,ms));
-const read=():CaseRecord[]=> typeof window==="undefined"?cases: [...cases,...JSON.parse(localStorage.getItem(key)||"[]")];
-const persist=(items:CaseRecord[])=>{ if(typeof window!=="undefined") localStorage.setItem(key,JSON.stringify(items.filter(x=>!cases.some(c=>c.caseId===x.caseId)))); };
-export async function createCase(input:CaseInput):Promise<CaseRecord>{await delay();const id=`CC-2026-${String(Math.floor(500+Math.random()*499)).padStart(5,"0")}`;const now=new Date().toISOString();const item:CaseRecord={caseId:id,title:input.title||"New civic report",description:input.description,category:input.category||"General information request",urgency:"medium",status:"processing",location:input.location,department:input.department||"Routing review pending",summary:"Your report is being structured for administrative review.",confidence:.86,riskFlags:[],similarCases:[],nextSteps:["Follow the analysis progress.","Keep any supporting records safely."],evidenceChecklist:["Relevant dates and reference numbers","Supporting documents, if safe to share"],createdAt:now,updatedAt:now,anonymous:input.anonymous,incidentDate:input.incidentDate,peopleAffected:input.peopleAffected,auditLog:[{at:now,actor:"CivicCase AI",action:"Case created",note:"Submitted through citizen intake"}]};persist([...read(),item]);return item}
-export async function getCase(id:string){await delay(220);return read().find(x=>x.caseId===id)??null}
-export async function getCases(filters:Partial<Record<"category"|"urgency"|"status"|"department",string>>={}){await delay();return read().filter(c=>Object.entries(filters).every(([k,v])=>!v||c[k as keyof CaseRecord]===v))}
-export async function getCaseEvents(caseId:string):Promise<AgentEvent[]>{await delay(100);return ["intake","classification","risk","duplicate_detection","routing","human_review","response_generation"].map((node,i)=>({caseId,node:node as AgentEvent["node"],status:i===5?"waiting":"completed",message:"Analysis step completed",timestamp:new Date(Date.now()-((7-i)*60000)).toISOString()}))}
-export async function resumeCase(id:string,decision:string){await delay();const item=read().find(x=>x.caseId===id);if(!item)throw Error("Case not found");item.status="in_progress";item.updatedAt=new Date().toISOString();item.auditLog=[...(item.auditLog||[]),{at:item.updatedAt,actor:"Moderator",action:decision,note:"Moderator action recorded"}];persist(read());return item}
-export async function submitFeedback(id:string,feedback:string){await delay();const item=read().find(x=>x.caseId===id);if(!item)throw Error("Case not found");item.auditLog=[...(item.auditLog||[]),{at:new Date().toISOString(),actor:"Citizen",action:"Feedback submitted",note:feedback}];persist(read());return item}
-export async function getClusters():Promise<Cluster[]>{await delay();return clusters}
-export async function getDashboardStats(){const all=await getCases();return {total:all.length,review:all.filter(x=>x.status==="review_required").length,high:all.filter(x=>["high","critical"].includes(x.urgency)).length,resolved:all.filter(x=>x.status==="resolved").length}}
+import { AgentEvent, CaseInput, CaseRecord, Cluster } from "@/lib/types";
+
+const API = process.env.NEXT_PUBLIC_API_BASE_URL!;
+console.log("API =", API);
+
+export async function createCase(
+  input: CaseInput
+): Promise<CaseRecord> {
+  const response = await fetch(`${API}/cases`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      location: input.location,
+      incident_date: input.incidentDate,
+      department: input.department,
+      people_affected: Number(input.peopleAffected ?? 1),
+      anonymous: input.anonymous,
+      contact: input.contact,
+      attachments: [],
+    }),
+  });
+
+  if (!response.ok) {
+  const errorText = await response.text();
+  console.error("Backend Error:", response.status, errorText);
+
+  throw new Error(
+    `Backend returned ${response.status}: ${errorText}`
+  );
+}
+
+  const data = await response.json();
+
+  console.log("Backend response:", data);
+
+  return data;
+}
+
+export async function getCase(id: string): Promise<CaseRecord | null> {
+  // console.log("getCase called with:", id);
+  const response = await fetch(`${API}/cases/${id}`);
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("Unable to fetch case");
+  }
+
+  return response.json();
+}
+
+/*
+Temporary placeholders.
+We'll replace these in later phases.
+*/
+
+export async function getCases() {
+  return [];
+}
+
+export async function getCaseEvents(
+  caseId: string
+): Promise<AgentEvent[]> {
+  return [];
+}
+
+export async function resumeCase(
+  id: string,
+  decision: string
+) {
+  throw new Error("Not implemented yet");
+}
+
+export async function submitFeedback(
+  id: string,
+  feedback: string
+) {
+  throw new Error("Not implemented yet");
+}
+
+export async function getClusters(): Promise<Cluster[]> {
+  return [];
+}
+
+export async function getDashboardStats() {
+  return {
+    total: 0,
+    review: 0,
+    high: 0,
+    resolved: 0,
+  };
+}
