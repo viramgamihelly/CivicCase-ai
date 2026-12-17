@@ -41,9 +41,25 @@ export async function createCase(
   return data;
 }
 
-export async function getCase(id: string): Promise<CaseRecord | null> {
-  // console.log("getCase called with:", id);
-  const response = await fetch(`${API}/cases/${id}`);
+export async function getCases(): Promise<CaseRecord[]> {
+  const response = await fetch(`${API}/cases`, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to fetch cases");
+  }
+
+  return response.json();
+}
+export async function getCase(
+  caseId: string
+): Promise<CaseRecord | null> {
+  const response = await fetch(`${API}/cases/${caseId}`, {
+    method: "GET",
+    cache: "no-store",
+  });
 
   if (response.status === 404) {
     return null;
@@ -55,15 +71,10 @@ export async function getCase(id: string): Promise<CaseRecord | null> {
 
   return response.json();
 }
-
 /*
 Temporary placeholders.
 We'll replace these in later phases.
 */
-
-export async function getCases() {
-  return [];
-}
 
 export async function getCaseEvents(
   caseId: string
@@ -90,10 +101,25 @@ export async function getClusters(): Promise<Cluster[]> {
 }
 
 export async function getDashboardStats() {
+  const cases: CaseRecord[] = await getCases();
+
   return {
-    total: 0,
-    review: 0,
-    high: 0,
-    resolved: 0,
+    total: cases.length,
+
+    review: cases.filter(
+      (item: CaseRecord) => item.status === "review_required"
+    ).length,
+
+    high: cases.filter(
+      (item: CaseRecord) =>
+        item.urgency === "high" ||
+        item.urgency === "critical"
+    ).length,
+
+    resolved: cases.filter(
+      (item: CaseRecord) =>
+        item.status === "resolved" ||
+        item.status === "closed"
+    ).length,
   };
 }

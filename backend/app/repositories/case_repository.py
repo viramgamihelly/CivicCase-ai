@@ -32,5 +32,11 @@ class CaseRepository:
             .all()
         )
 
+    def update(self, db: Session, case: CaseORM) -> CaseORM:
+        db.commit()
+        db.add(case)
+        db.refresh(case)
+        return case
+
 
 case_repository = CaseRepository()

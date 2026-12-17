@@ -1,5 +1,5 @@
+from typing import Literal
 from pydantic import BaseModel, Field
-
 
 class CaseCreate(BaseModel):
     title: str = Field(min_length=3)
@@ -67,3 +67,13 @@ class CaseResponse(BaseModel):
     created_at: str
 
     updated_at: str
+
+class ModeratorAction(BaseModel):
+    action: Literal[
+        "Approve recommendation",
+        "Change department",
+        "Request more information",
+        "Mark as duplicate",
+        "Reject AI classification",
+        "Escalate for human handling",
+    ]

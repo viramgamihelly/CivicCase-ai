@@ -34,6 +34,7 @@ class CaseORM(Base):
 
     contact = Column(String, nullable=True)
     attachments = Column(JSON, default=list)
+    audit_log = Column(JSON, default=list)
 
     people_affected = Column(Integer, nullable=False)
     incident_date = Column(String, nullable=False)
