@@ -1,3 +1,4 @@
+
 from sqlalchemy.orm import Session
 
 from app.db.models.case import CaseORM
@@ -21,6 +22,14 @@ class CaseRepository:
             db.query(CaseORM)
             .filter(CaseORM.case_id == case_id)
             .first()
+        )
+
+    def get_all(self, db: Session) -> list[CaseORM]:
+
+        return (
+            db.query(CaseORM)
+            .order_by(CaseORM.created_at.desc())
+            .all()
         )
 
 

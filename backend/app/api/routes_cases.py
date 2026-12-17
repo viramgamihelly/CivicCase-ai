@@ -26,6 +26,20 @@ def create_case(
         by_alias=True
     )
 
+@router.get("")
+def get_all_cases(
+    db: Session = Depends(get_db),
+):
+
+    cases = case_service.get_all_cases(db)
+
+    return [
+        case.model_dump(
+            mode="json",
+            by_alias=True
+        )
+        for case in cases
+    ]
 
 @router.get("/{case_id}")
 def get_case(

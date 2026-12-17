@@ -61,6 +61,17 @@ class CaseService:
 
         return self._to_response(case)
 
+
+    def get_all_cases(self, db: Session):
+
+        cases = case_repository.get_all(db)
+
+        return [
+            self._to_response(case)
+            for case in cases
+        ]
+
+
     def _to_response(self, case: CaseORM):
 
         return Case(
