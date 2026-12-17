@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.database import Base, engine
+import app.db.models
+Base.metadata.create_all(bind=engine)
 from app.api.routes_admin import router as admin_router
 from app.api.routes_cases import router as cases_router
 from app.api.routes_health import router as health_router

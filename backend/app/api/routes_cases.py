@@ -1,10 +1,11 @@
-from fastapi import APIRouter, HTTPException
 
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import get_db
 from app.schemas.case_schemas import CaseCreate
 from app.services.case_service import case_service
 
-print("case_service =", case_service)
-print("type =", type(case_service))
 
 router = APIRouter(
     prefix="/cases",
@@ -13,9 +14,12 @@ router = APIRouter(
 
 
 @router.post("")
-def create_case(data: CaseCreate):
+def create_case(
+    data: CaseCreate,
+    db: Session = Depends(get_db),
+):
 
-    case = case_service.create_case(data)
+    case = case_service.create_case(db, data)
 
     return case.model_dump(
         mode="json",
@@ -24,9 +28,12 @@ def create_case(data: CaseCreate):
 
 
 @router.get("/{case_id}")
-def get_case(case_id: str):
+def get_case(
+    case_id: str,
+    db: Session = Depends(get_db),
+):
 
-    case = case_service.get_case(case_id)
+    case = case_service.get_case(db, case_id)
 
     if case is None:
         raise HTTPException(
